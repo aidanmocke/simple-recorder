@@ -5,9 +5,16 @@ Records one monitor, or one game or window, with desktop audio on track 1 and a 
 Made for PCs with two graphics cards, where the monitors are plugged into the weaker one to keep the stronger one's memory free for games.
 You choose which GPU captures, the resolution, frame rate, encoder (NVIDIA, AMD or CPU; H.264, HEVC or AV1) and its settings.
 
+## Install
+
+1. Install [FFmpeg](https://ffmpeg.org) if you don't have it: `winget install Gyan.FFmpeg`
+2. Download and run `SimpleRecorder-Setup.exe` from the [latest release](https://github.com/aidanmocke/simple-recorder/releases/latest).
+
+Needs 64-bit Windows 11. The installer isn't signed, so Windows may warn about an unknown publisher.
+
 ## Build and use
 
-Needs Windows 11, [FFmpeg](https://ffmpeg.org) on PATH (`winget install Gyan.FFmpeg`) and the .NET 10 SDK.
+Needs the .NET 10 SDK, and FFmpeg on PATH to record.
 
 - Build: `dotnet publish -c Release -o app`, then run `app\SimpleRecorder.exe`.
 - Installer (optional, needs Inno Setup 6): `ISCC.exe installer\SimpleRecorder.iss` makes `SimpleRecorder-Setup.exe`, for one user, without administrator rights.
@@ -39,3 +46,7 @@ NVENC HEVC at 4K60 uses about 780 MB. On the HDR monitor the AMD chip managed on
 - `VideoUsage.OptimalQuality` overloads the AMD chip; `OptimalSpeed` gives the same colours.
 - An HDR monitor must be captured as 16-bit float. As 8-bit, Windows ignores the SDR brightness setting and mid-tones come out far too bright.
 - Encoder top speed at 4K: AMD HEVC about 89 fps, NVENC HEVC about 127 fps.
+
+## License
+
+[MIT](LICENSE). The libraries it uses are listed in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

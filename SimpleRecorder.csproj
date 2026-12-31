@@ -25,4 +25,12 @@
     <PackageReference Include="Vortice.D3DCompiler" Version="3.9.0" />
   </ItemGroup>
   <ItemGroup><Resource Include="icon.ico" /></ItemGroup>
+  <ItemGroup>
+    <None Include="LICENSE;THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The bundled .NET runtime comes with its own notices, which have to travel with it. -->
+  <Target Name="CopyRuntimeNotices" AfterTargets="Publish">
+    <Copy SourceFiles="%(ResolvedRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT" DestinationFiles="$(PublishDir)licenses\%(ResolvedRuntimePack.FrameworkName)-NOTICES.txt"
+          Condition="Exists('%(ResolvedRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT')" />
+  </Target>
 </Project>
