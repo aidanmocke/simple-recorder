@@ -37,6 +37,8 @@ public sealed class Settings
     /// <summary>null = whatever Windows' default output is.</summary>
     public string? DesktopDevice { get; set; }
     public string? MicDevice { get; set; }
+    /// <summary>Microphone on track 1 and desktop audio on track 2, instead of the other way round. Most players only play track 1.</summary>
+    public bool MicFirst { get; set; }
     public int AudioKbps { get; set; } = 256;
 
     public string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Recordings");

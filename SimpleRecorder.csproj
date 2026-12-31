@@ -9,7 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>Simple Recorder</Product>
     <AssemblyTitle>Simple Recorder</AssemblyTitle>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

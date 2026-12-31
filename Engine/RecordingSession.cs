@@ -54,13 +54,18 @@ public sealed class RecordingSession
             "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-i", PipePath("v"),
             .. audio, PipePath("a1")];
         if (mic != null) _args.AddRange([.. audio, PipePath("a2")]);
-        _args.AddRange(["-map", "0:v", "-map", "1:a"]);
-        if (mic != null) _args.AddRange(["-map", "2:a"]);
+        // Input 1 is always the desktop and input 2 the microphone; only their order in the file changes.
+        (string Input, string Title)[] tracks = mic == null ? [("1:a", "Desktop audio")]
+            : s.MicFirst ? [("2:a", "Microphone"), ("1:a", "Desktop audio")]
+            : [("1:a", "Desktop audio"), ("2:a", "Microphone")];
+        _args.AddRange(["-map", "0:v"]);
+        foreach (var t in tracks) _args.AddRange(["-map", t.Input]);
         _args.AddRange(Encoders.Arguments(encoder, s));
         _args.AddRange(["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-            "-c:a", "aac", "-b:a", $"{s.AudioKbps}k", "-metadata:s:a:0", "title=Desktop audio"]);
-        if (mic != null) _args.AddRange(["-metadata:s:a:1", "title=Microphone", "-disposition:a:1", "0"]);
-        _args.AddRange(["-disposition:a:0", "default", "-max_interleave_delta", "0", _mkv]);
+            "-c:a", "aac", "-b:a", $"{s.AudioKbps}k"]);
+        for (int i = 0; i < tracks.Length; i++)
+            _args.AddRange([$"-metadata:s:a:{i}", "title=" + tracks[i].Title, $"-disposition:a:{i}", i == 0 ? "default" : "0"]);
+        _args.AddRange(["-max_interleave_delta", "0", _mkv]);
     }
 
     string PipePath(string name) => $@"\\.\pipe\{_pipe}-{name}";

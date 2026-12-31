@@ -122,6 +122,7 @@ public partial class MainWindow : Window
         ExtraBox.Text = s.ExtraArgs;
         SelectDevice(DesktopBox, s.DesktopDevice);
         SelectDevice(MicBox, s.MicDevice);
+        MicFirstBox.IsChecked = s.MicFirst;
         FolderBox.Text = s.Folder;
         Select(ContainerBox, s.Container);
         HotkeyBox.Text = s.Hotkey;
@@ -240,6 +241,7 @@ public partial class MainWindow : Window
         if (double.TryParse(KeyframeBox.Text, out double k) && k is > 0 and <= 20) _s.KeyframeSeconds = k; else KeyframeBox.Text = _s.KeyframeSeconds.ToString(CultureInfo.CurrentCulture);
         _s.ExtraArgs = ExtraBox.Text;
         _s.Container = ((Choice<string>)ContainerBox.SelectedItem).Value;
+        _s.MicFirst = MicFirstBox.IsChecked == true;
         UpdateRows();
         Save();
 
@@ -264,6 +266,10 @@ public partial class MainWindow : Window
         QualityRow.Visibility = QualityHint.Visibility = If(_s.RateControl == RateControl.Quality);
         BitrateRow.Visibility = If(_s.RateControl != RateControl.Quality);
         MaxPanel.Visibility = If(_s.RateControl == RateControl.Variable);
+        bool mic = _s.MicDevice != null, micFirst = mic && _s.MicFirst;
+        MicFirstBox.IsEnabled = mic;
+        DesktopLabel.Text = micFirst ? "2 · Desktop" : "1 · Desktop";
+        MicLabel.Text = micFirst ? "1 · Microphone" : mic ? "2 · Microphone" : "Microphone";
         if (_monitors.Count == 0 || EncoderBox.SelectedItem is not EncoderInfo e) return;
         var m = CurrentMonitor();
         ExtraQualityBox.Visibility = If(e.Family == EncoderFamily.Nvenc);
@@ -357,6 +363,7 @@ public partial class MainWindow : Window
         _s.DesktopDevice = ((AudioDevice)DesktopBox.SelectedItem).Id;
         _s.MicDevice = ((AudioDevice)MicBox.SelectedItem).Id;
         RestartAudio();
+        UpdateRows();
         Save();
     }
 
@@ -447,8 +454,8 @@ public partial class MainWindow : Window
 
     void Tick()
     {
-        Meter(DesktopMeter, _desktop);
-        Meter(MicMeter, _mic);
+        DesktopMeter.Update(_desktop?.TakePeak() ?? 0);
+        MicMeter.Update(_mic?.TakePeak() ?? 0);
         if (++_tick % 10 != 0 || _recording == null || !RecordButton.IsEnabled) return;
         var st = _recording.Stats;
         long? free = FreeSpace();
@@ -462,12 +469,6 @@ public partial class MainWindow : Window
         if (_mic?.Error != null) parts.Add("microphone is missing");
         Detail.Text = string.Join("  ·  ", parts);
         if (free < MinimumFree) { _stopReason = "stopped because the drive was nearly full"; Stop(); }
-
-        static void Meter(ProgressBar bar, AudioSource? source)
-        {
-            double db = 20 * Math.Log10(Math.Max(source?.TakePeak() ?? 0, 1e-6));
-            bar.Value = Math.Max(Math.Clamp((db + 60) / 60, 0, 1), bar.Value - 0.04); // -60 dB … 0 dB, falling back slowly
-        }
     }
 
     void OnClosing(object? sender, CancelEventArgs e)

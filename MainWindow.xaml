@@ -1,6 +1,6 @@
 <Window x:Class="SimpleRecorder.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SimpleRecorder"
         Title="Simple Recorder" Icon="icon.ico" Width="980" SizeToContent="Height" MinWidth="820" WindowStartupLocation="CenterScreen"
         Closing="OnClosing">
   <Window.Resources>
@@ -89,10 +89,12 @@
       <Border Grid.Row="2" Style="{StaticResource Section}">
         <StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Sound"/>
-          <DockPanel><TextBlock Width="110" Style="{StaticResource Label}" Text="1 · Desktop"/><ComboBox x:Name="DesktopBox" SelectionChanged="OnAudio"/></DockPanel>
-          <ProgressBar x:Name="DesktopMeter" Margin="122,6,0,12" Height="6" Maximum="1" AutomationProperties.Name="Desktop audio level"/>
-          <DockPanel><TextBlock Width="110" Style="{StaticResource Label}" Text="2 · Microphone"/><ComboBox x:Name="MicBox" SelectionChanged="OnAudio"/></DockPanel>
-          <ProgressBar x:Name="MicMeter" Margin="122,6,0,0" Height="6" Maximum="1" AutomationProperties.Name="Microphone level"/>
+          <DockPanel><TextBlock x:Name="DesktopLabel" Width="110" Style="{StaticResource Label}" Text="1 · Desktop"/><ComboBox x:Name="DesktopBox" SelectionChanged="OnAudio"/></DockPanel>
+          <local:LevelMeter x:Name="DesktopMeter" Margin="122,6,0,12" AutomationProperties.Name="Desktop audio level"/>
+          <DockPanel><TextBlock x:Name="MicLabel" Width="110" Style="{StaticResource Label}" Text="2 · Microphone"/><ComboBox x:Name="MicBox" SelectionChanged="OnAudio"/></DockPanel>
+          <local:LevelMeter x:Name="MicMeter" Margin="122,6,0,0" AutomationProperties.Name="Microphone level"/>
+          <CheckBox x:Name="MicFirstBox" Content="Put the microphone on track 1" Checked="OnChanged" Unchecked="OnChanged" Margin="122,8,0,0"
+                    ToolTip="Swaps the two tracks: microphone on 1, desktop audio on 2. Most players and chat apps only play track 1."/>
         </StackPanel>
       </Border>
 

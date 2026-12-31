@@ -1,6 +1,6 @@
 # Simple Recorder
 
-Records one monitor, or one game or window, with desktop audio on track 1 and a chosen microphone on track 2.
+Records one monitor, or one game or window, with desktop audio on track 1 and a chosen microphone on track 2 (or the other way round).
 
 Made for PCs with two graphics cards, where the monitors are plugged into the weaker one to keep the stronger one's memory free for games.
 You choose which GPU captures, the resolution, frame rate, encoder (NVIDIA, AMD or CPU; H.264, HEVC or AV1) and its settings.
