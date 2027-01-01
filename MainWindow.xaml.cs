@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using SimpleRecorder.Engine;
 
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
     string? _ffmpeg;
     AudioSource? _desktop, _mic;
     RecordingSession? _recording;
+    RecordingSign? _sign;
     bool _loading = true, _starting, _closeWhenDone;
     int _tick;
     HwndSource? _hwnd;
@@ -33,6 +35,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyColours();
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         ShowQuickSetups();
         SizeBox.ItemsSource = new Choice<(int, int)>[]
         {
@@ -45,15 +49,34 @@ public partial class MainWindow : Window
             new("Constant quality", RateControl.Quality), new("Variable bitrate (VBR)", RateControl.Variable), new("Constant bitrate (CBR)", RateControl.Constant),
         };
         ContainerBox.ItemsSource = new Choice<string>[] { new("MKV", "mkv"), new("MP4 (converted when you stop)", "mp4") };
+        SignBox.ItemsSource = new Choice<SignPlace>[]
+        {
+            new("Off", SignPlace.Off), new("Top left of the screen", SignPlace.TopLeft), new("Top right of the screen", SignPlace.TopRight),
+            new("Bottom left of the screen", SignPlace.BottomLeft), new("Bottom right of the screen", SignPlace.BottomRight),
+        };
         Loaded += async (_, _) => await LoadAsync();
         SourceInitialized += (_, _) =>
         {
             _hwnd = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
             _hwnd.AddHook(Hook);
             SetHotkey(_s.Hotkey);
+            ApplyColours();
         };
         _timer.Tick += (_, _) => Tick();
     }
+
+    /// <summary>Follows Windows' light or dark mode, like the title bar and menus do by themselves.</summary>
+    void ApplyColours()
+    {
+        bool light = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is not 0;
+        Resources.MergedDictionaries[0] = new ResourceDictionary { Source = new Uri($"Look/{(light ? "Light" : "Dark")}.xaml", UriKind.Relative) };
+        if (_hwnd == null) return;
+        var c = ((System.Windows.Media.LinearGradientBrush)FindResource("WindowFace")).GradientStops[0].Color;
+        int title = c.R | c.G << 8 | c.B << 16;
+        DwmSetWindowAttribute(_hwnd.Handle, 35 /* caption colour */, ref title, 4);
+    }
+
+    void OnPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e) => Dispatcher.BeginInvoke(ApplyColours);
 
     async Task LoadAsync()
     {
@@ -75,6 +98,7 @@ public partial class MainWindow : Window
         RestartAudio();
         RecordButton.IsEnabled = true;
         Status.Text = "Ready";
+        Detail.Text = ReadyHint;
         _timer.Start();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaysChanged;
     }
@@ -126,6 +150,7 @@ public partial class MainWindow : Window
         FolderBox.Text = s.Folder;
         Select(ContainerBox, s.Container);
         HotkeyBox.Text = s.Hotkey;
+        Select(SignBox, s.Sign);
         _loading = false;
         UpdateRows();
     }
@@ -241,6 +266,7 @@ public partial class MainWindow : Window
         if (double.TryParse(KeyframeBox.Text, out double k) && k is > 0 and <= 20) _s.KeyframeSeconds = k; else KeyframeBox.Text = _s.KeyframeSeconds.ToString(CultureInfo.CurrentCulture);
         _s.ExtraArgs = ExtraBox.Text;
         _s.Container = ((Choice<string>)ContainerBox.SelectedItem).Value;
+        _s.Sign = ((Choice<SignPlace>)SignBox.SelectedItem).Value;
         _s.MicFirst = MicFirstBox.IsChecked == true;
         UpdateRows();
         Save();
@@ -334,7 +360,7 @@ public partial class MainWindow : Window
         _s.QuickSetups = null;
         Save();
         ShowQuickSetups();
-        Status.Text = "Both buttons are back to the original settings";
+        Status.Text = "Both quick setups are back to the original settings";
         Detail.Text = "";
     }
 
@@ -413,7 +439,8 @@ public partial class MainWindow : Window
             await _recording.Started;
             // Keep the PC and its screen awake during long recordings.
             SetThreadExecutionState(0x80000003);
-            RecordButton.Content = "Stop recording";
+            ShowRecording("Stop recording", true);
+            _sign = RecordingSign.Open(_recording.Monitor, _s.Sign);
             RecordButton.IsEnabled = true;
             string file = await _recording.Completion;
             _stopReason ??= _recording.StopReason;
@@ -432,7 +459,7 @@ public partial class MainWindow : Window
         await Task.Run(() => { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); });
         _starting = false;
         Options.IsEnabled = true;
-        RecordButton.Content = "Start recording";
+        ShowRecording("Start recording", false);
         RecordButton.IsEnabled = true;
         if (_closeWhenDone) Close();
     }
@@ -443,8 +470,39 @@ public partial class MainWindow : Window
     {
         _recording?.Stop();
         RecordButton.IsEnabled = false;
+        ShowRecording("Finishing…", false);
         Status.Text = "Finishing the file…";
+        Detail.Text = "";
     }
+
+    static readonly ImageSource RedDot = new DrawingImage(new GeometryDrawing(new SolidColorBrush(Color.FromRgb(0xF0, 0x20, 0x20)), new Pen(Brushes.White, 1.5), new EllipseGeometry(new Point(8, 8), 7, 7)));
+
+    void ShowRecording(string button, bool recording)
+    {
+        RecordText.Text = button;
+        TaskbarItemInfo.Overlay = recording ? RedDot : null;
+        if (!recording) { _sign?.Close(); _sign = null; }
+        StartShape.Visibility = button == "Start recording" ? Visibility.Visible : Visibility.Collapsed;
+        StopShape.Visibility = recording ? Visibility.Visible : Visibility.Collapsed;
+        if (recording)
+        {
+            RecordButton.ClearValue(StyleProperty); // an ordinary button
+            Bar.SetResourceReference(Border.BackgroundProperty, "RecordingFace");
+            Bar.SetResourceReference(Border.BorderBrushProperty, "RecordingEdge");
+        }
+        else
+        {
+            RecordButton.Style = (Style)FindResource("RecordStyle");
+            Bar.ClearValue(Border.BackgroundProperty);
+            Bar.ClearValue(Border.BorderBrushProperty);
+        }
+    }
+
+    string ReadyHint => _hotkeyWorks ? $"{_s.Hotkey} also starts and stops" : "";
+
+    // The end of the path says more than its beginning.
+    void OnFolderShown(object sender, RoutedEventArgs e) =>
+        Dispatcher.BeginInvoke(() => FolderBox.ScrollToHorizontalOffset(double.MaxValue), DispatcherPriority.Loaded);
 
     long? FreeSpace()
     {
@@ -459,7 +517,8 @@ public partial class MainWindow : Window
         if (++_tick % 10 != 0 || _recording == null || !RecordButton.IsEnabled) return;
         var st = _recording.Stats;
         long? free = FreeSpace();
-        Status.Text = $"● Recording  {st.Elapsed:hh\\:mm\\:ss}";
+        _sign?.Update(st.Elapsed);
+        Status.Text = $"Recording  {st.Elapsed:hh\\:mm\\:ss}";
         double perSecond = st.Bytes / Math.Max(1, st.Elapsed.TotalSeconds);
         var parts = new List<string> { $"{st.Bytes / 1e6:N0} MB" };
         if (free is { } f && st.Elapsed.TotalSeconds > 5 && perSecond > 0) parts.Add($"room for about {TimeSpan.FromSeconds(Math.Min(f / perSecond, 3_000_000)).TotalHours:0.#} more hours");
@@ -482,6 +541,7 @@ public partial class MainWindow : Window
             return;
         }
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaysChanged;
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         if (_hwnd != null) UnregisterHotKey(_hwnd.Handle, 1);
         _timer.Stop();
         _desktop?.Dispose();
@@ -501,9 +561,11 @@ public partial class MainWindow : Window
         string text = (mods.HasFlag(ModifierKeys.Control) ? "Ctrl+" : "") + (mods.HasFlag(ModifierKeys.Shift) ? "Shift+" : "") + (mods.HasFlag(ModifierKeys.Alt) ? "Alt+" : "") + key;
         if (!SetHotkey(text)) { SetHotkey(_s.Hotkey); Detail.Text = $"{text} is already used by another program."; return; }
         _s.Hotkey = HotkeyBox.Text = text;
-        Detail.Text = "";
+        Detail.Text = Status.Text == "Ready" ? ReadyHint : "";
         Save();
     }
+
+    bool _hotkeyWorks;
 
     bool SetHotkey(string text)
     {
@@ -512,7 +574,7 @@ public partial class MainWindow : Window
         uint mods = 0x4000; // no auto-repeat
         var parts = text.Split('+');
         foreach (var p in parts[..^1]) mods |= p switch { "Alt" => 1u, "Ctrl" => 2u, "Shift" => 4u, _ => 0u };
-        return Enum.TryParse(parts[^1], out Key key) && RegisterHotKey(_hwnd.Handle, 1, mods, (uint)KeyInterop.VirtualKeyFromKey(key));
+        return _hotkeyWorks = Enum.TryParse(parts[^1], out Key key) && RegisterHotKey(_hwnd.Handle, 1, mods, (uint)KeyInterop.VirtualKeyFromKey(key));
     }
 
     nint Hook(nint hwnd, int msg, nint w, nint l, ref bool handled)
@@ -521,6 +583,7 @@ public partial class MainWindow : Window
         return 0;
     }
 
+    [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
     [DllImport("user32")] static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
     [DllImport("user32")] static extern bool UnregisterHotKey(nint hwnd, int id);
     [DllImport("kernel32")] static extern uint SetThreadExecutionState(uint flags);

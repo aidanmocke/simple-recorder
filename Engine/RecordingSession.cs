@@ -34,6 +34,7 @@ public sealed class RecordingSession
     public Task<string> Completion { get; private set; } = null!;
     public Task Started => _started.Task;
     public GpuInfo CaptureGpu => _gpu;
+    public MonitorInfo Monitor => _monitor;
     public string CommandLine => string.Join(' ', _args.Select(a => a.Contains(' ') ? $"\"{a}\"" : a));
 
     RecordingSession(Settings s, EncoderInfo encoder, CaptureTarget target, GpuInfo gpu, string ffmpeg, AudioSource desktop, AudioSource? mic)

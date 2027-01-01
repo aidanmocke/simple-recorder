@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Colours for Windows' light mode; the same keys as Dark.xaml. -->
+  <LinearGradientBrush x:Key="WindowFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#CBD0D7"/><GradientStop Offset="1" Color="#BCC2CA"/></LinearGradientBrush>
+  <SolidColorBrush x:Key="Text" Color="#16181B"/>
+  <SolidColorBrush x:Key="DimText" Color="#3D434B"/>
+  <SolidColorBrush x:Key="OffText" Color="#878E98"/>
+  <LinearGradientBrush x:Key="PanelFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#E6E9ED"/><GradientStop Offset="1" Color="#DADEE4"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="PanelEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#FFFFFF"/><GradientStop Offset="0.1" Color="#E3E6EB"/><GradientStop Offset="1" Color="#8F97A2"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="RecordingFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#F3BDB8"/><GradientStop Offset="1" Color="#E6A09A"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="RecordingEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#FFE6E3"/><GradientStop Offset="1" Color="#9C3A33"/></LinearGradientBrush>
+  <SolidColorBrush x:Key="Outline" Color="#6F7782"/>
+  <LinearGradientBrush x:Key="RaisedFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#FFFFFF"/><GradientStop Offset="0.5" Color="#E9ECF0"/><GradientStop Offset="1" Color="#CCD2DA"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="RaisedEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#FFFFFF"/><GradientStop Offset="0.5" Color="#F4F6F8"/><GradientStop Offset="1" Color="#AEB6C1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="SunkenFace" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#D3D8DF"/><GradientStop Offset="0.22" Color="#F8F9FB"/><GradientStop Offset="1" Color="#FFFFFF"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="SunkenEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#6F7782"/><GradientStop Offset="0.5" Color="#A4ACB7"/><GradientStop Offset="1" Color="#FFFFFF"/></LinearGradientBrush>
+  <SolidColorBrush x:Key="OffFace" Color="#D9DDE3"/>
+  <SolidColorBrush x:Key="OffEdge" Color="#C3C9D1"/>
+  <SolidColorBrush x:Key="Accent" Color="#0A66C2"/>
+  <SolidColorBrush x:Key="Hover" Color="#40FFFFFF"/>
+  <SolidColorBrush x:Key="Pressed" Color="#22000000"/>
+  <SolidColorBrush x:Key="ListFace" Color="#F4F6F8"/>
+</ResourceDictionary>

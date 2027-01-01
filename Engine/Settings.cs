@@ -4,6 +4,7 @@ using System.Text.Json;
 namespace SimpleRecorder.Engine;
 
 public enum SourceKind { Monitor, Window, Front }
+public enum SignPlace { Off, TopLeft, TopRight, BottomLeft, BottomRight }
 public enum RateControl { Quality, Variable, Constant }
 
 public sealed class Settings
@@ -44,6 +45,8 @@ public sealed class Settings
     public string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Recordings");
     public string Container { get; set; } = "mkv";
     public string Hotkey { get; set; } = "Ctrl+Shift+F9";
+    /// <summary>Where the small "recording" light and timer appears on the recorded monitor.</summary>
+    public SignPlace Sign { get; set; } = SignPlace.TopRight;
 
     /// <summary>What the quick setup buttons use, where that was changed from the built-in choice. Key: button name.</summary>
     public Dictionary<string, Settings>? QuickSetups { get; set; }

@@ -19,7 +19,9 @@ Needs the .NET 10 SDK, and FFmpeg on PATH to record.
 - Build: `dotnet publish -c Release -o app`, then run `app\SimpleRecorder.exe`.
 - Installer (optional, needs Inno Setup 6): `ISCC.exe installer\SimpleRecorder.iss` makes `SimpleRecorder-Setup.exe`, for one user, without administrator rights.
   It fails in a very deep folder (260 character limit): build from a short path. The icon comes from `installer\make_icon.py`.
-- "Change buttons…" saves the current picture, encoder and file type settings to a quick setup button.
+- "Edit quick setups…" saves the current picture, encoder and file type settings to a quick setup button.
+- "Recording sign" is a small light and timer in a corner of the recorded monitor. Windows keeps it out of the recording (`SetWindowDisplayAffinity`).
+  A game in exclusive full screen can hide it; borderless is fine.
 - Settings: `%APPDATA%\SimpleRecorder\settings.json`.
 - Command line: `SimpleRecorder.exe --list`, or `SimpleRecorder.exe --record settings.json 30`.
 
